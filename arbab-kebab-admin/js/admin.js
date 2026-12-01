@@ -239,7 +239,7 @@ function render(){
   if(tab === "open") shown.sort((a,b) => new Date(a.created_at) - new Date(b.created_at));   // oldest open order first
   $("#list").innerHTML = shown.length ? shown.map(o => {
     const items = o.items.map(i => `${i.qty}× ${i.name}`).join(", ");
-    return `<button class="order${o.id===selId?" sel":""}${o.id===flashId?" flash":""}" data-id="${o.id}" style="border-left-color:${STATUS[o.status]?.color}">
+    return `<button class="order${o.id===selId?" sel":""}${o.id===flashId?" flash":""}" data-id="${o.id}" style="--st:${STATUS[o.status]?.color}">
       <span class="no">#${o.order_no}</span>
       <span class="nm">${esc(o.customer_name)} <span style="font-weight:500;color:var(--muted)">· ${orderModeLabel(o.mode)} · ${esc(o.branch)}</span></span>
       <span class="tot">${peso(o.total)}</span>

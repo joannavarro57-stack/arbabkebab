@@ -414,6 +414,33 @@ const obs = new IntersectionObserver(es => es.forEach(en => {
 const watch = () => { obs.disconnect(); document.querySelectorAll(".cat").forEach(s=>obs.observe(s)); };
 watch(); $("#q").addEventListener("input", watch);
 
+/* popups (item options, cart drawer): on open, keyboard focus moves inside and Tab stays inside;
+   on close, focus goes back to the button that opened it. Popups can stack (editing a line from the cart). */
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const focusStack = [];
+const focusablesIn = el => [...el.querySelectorAll(FOCUSABLE)].filter(x => x.getClientRects().length);
+function holdFocus(el, first){
+  if(focusStack.some(f => f.el === el)) return;
+  focusStack.push({el, back: document.activeElement});
+  (first || focusablesIn(el)[0] || el).focus({preventScroll: true});
+}
+function releaseFocus(el){
+  const i = focusStack.findIndex(f => f.el === el); if(i < 0) return;
+  const {back} = focusStack.splice(i, 1)[0];
+  const under = focusStack[focusStack.length - 1];
+  if(back && document.contains(back) && back.getClientRects().length) back.focus({preventScroll: true});
+  else if(under) (focusablesIn(under.el)[0] || under.el).focus({preventScroll: true});   // e.g. the cart line was redrawn
+}
+document.addEventListener("keydown", e => {
+  const top = focusStack[focusStack.length - 1];
+  if(e.key !== "Tab" || !top) return;
+  const els = focusablesIn(top.el); if(!els.length){ e.preventDefault(); return; }
+  const first = els[0], last = els[els.length - 1];
+  if(!top.el.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
+  else if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
+
 /* item options modal */
 let cur = null, curQty = 1, editIndex = null;
 function openItemModal(m, line=null, index=null){
@@ -442,6 +469,7 @@ function openItemModal(m, line=null, index=null){
   }).join("");
   updM();
   $("#modal").classList.add("open");
+  holdFocus($("#modal .sheet"), $("#modal input:checked") || undefined);
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-add]"); if(!b) return;
@@ -518,7 +546,7 @@ $("#mOpts").addEventListener("click", e=>{
 });
 $("#mMinus").onclick = ()=>{ if(curQty>1){curQty--; updM();} };
 $("#mPlus").onclick = ()=>{ curQty++; updM(); };
-function closeItemModal(){ $("#modal").classList.remove("open"); editIndex=null; }
+function closeItemModal(){ $("#modal").classList.remove("open"); editIndex=null; releaseFocus($("#modal .sheet")); }
 $("#mCancel").onclick = closeItemModal;
 $("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeItemModal(); });
 $("#mAdd").onclick = ()=>{
@@ -582,11 +610,13 @@ $("#lines").addEventListener("click", e=>{
   if(u){ cart[+u.dataset.inc].qty++; save(); }
   if(d){ const i=+d.dataset.dec; cart[i].qty--; if(cart[i].qty<=0) cart.splice(i,1); save(); }
 });
-function openCart(){ setTimeout(()=>{ if(typeof initPinMap==="function") initPinMap(); }, 350); $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden","false"); $("#scrim").classList.add("open"); $("#bar").classList.remove("show"); $("#err").textContent=""; }
-function closeCart(){ $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden","true"); $("#scrim").classList.remove("open"); renderCart(); }
+// the closed drawer is inert so Tab can't wander into it while it sits off-screen
+function openCart(){ setTimeout(()=>{ if(typeof initPinMap==="function") initPinMap(); }, 350); const d=$("#drawer"); d.inert=false; d.classList.add("open"); d.setAttribute("aria-hidden","false"); $("#scrim").classList.add("open"); $("#bar").classList.remove("show"); $("#err").textContent=""; holdFocus(d, $("#closeCart")); }
+function closeCart(){ const d=$("#drawer"); if(!d.classList.contains("open")) return; d.classList.remove("open"); d.setAttribute("aria-hidden","true"); d.inert=true; $("#scrim").classList.remove("open"); releaseFocus(d); renderCart(); }
 $("#openCart").onclick = openCart; $("#barBtn").onclick = openCart;
 $("#closeCart").onclick = closeCart; $("#scrim").onclick = closeCart;
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeCart(); closeItemModal(); } });
+// Escape closes the popup on top first (the item popup can sit over the cart)
+document.addEventListener("keydown", e=>{ if(e.key!=="Escape") return; if($("#modal").classList.contains("open")) closeItemModal(); else closeCart(); });
 
 /* form: remember details, toggle address */
 const saved = store.get("ak_details") || {};
@@ -610,7 +640,26 @@ function mapHome(){
 const GMAPS_KEY = String(new URLSearchParams(location.search).get("gmkey") || STORE.googleMapsKey || "").trim();
 let pinMap = null, mapProvider = GMAPS_KEY ? "google" : "osm", mapStarting = null;
 let pin = saved.pin && isFinite(saved.pin.lat) && isFinite(saved.pin.lng) ? saved.pin : null;
-const mapAvailable = () => !!(GMAPS_KEY || window.L);
+/* Leaflet (the free map) is fetched only when it is needed: no Google key, or Google failed.
+   Most visits never open the cart, so it no longer slows down the first page load. */
+let leafletFailed = false, leafletLoading = null;
+function loadLeaflet(){
+  if(window.L) return Promise.resolve(true);
+  if(leafletLoading) return leafletLoading;
+  const base = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const css = document.createElement("link");
+  css.rel = "stylesheet"; css.href = base + "leaflet.min.css"; css.crossOrigin = "anonymous";
+  document.head.appendChild(css);
+  leafletLoading = new Promise(resolve => {
+    const js = document.createElement("script");
+    js.src = base + "leaflet.min.js"; js.crossOrigin = "anonymous";
+    js.onload = () => resolve(!!window.L);
+    js.onerror = () => { leafletFailed = true; leafletLoading = null; resolve(false); };
+    document.head.appendChild(js);
+  });
+  return leafletLoading;
+}
+const mapAvailable = () => !!(GMAPS_KEY || window.L || !leafletFailed);
 function rememberDetails(){ store.set("ak_details",{nm:$("#nm").value, ph:$("#ph").value, ad:$("#ad").value, br:$("#branch").value, pin}); }
 function setPinStatus(text, ok){ const el = $("#pinStatus"); el.textContent = text; el.className = "note" + (ok ? " ok" : ""); }
 const cleanAddress = t => String(t || "").split(", ")
@@ -838,7 +887,8 @@ async function initPinMap(){
       try{ pinMap = await googleAdapter(); logEvent("map_load", "", "google"); }   // one Google map load (owner dashboard)
       catch(e){ useFreeMap(e.message); }
     }
-    if(!pinMap && window.L) pinMap = osmAdapter();
+    if(!pinMap && await loadLeaflet()) pinMap = osmAdapter();
+    if(!pinMap && !mapAvailable()) $("#pinWrap").style.display = "none";   // no map could load: the address box still works
     if(pinMap && pin) pinMap.setMarker(pin.lat, pin.lng);
     return pinMap;
   })();

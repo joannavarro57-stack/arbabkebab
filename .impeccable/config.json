@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "arbab-kebab-site/index.html"
+        ],
+        "createdAt": "2026-12-01T10:02:55.624Z",
+        "reason": "Claude, audit 2026-11-25: --cream #FFF8EA is the existing brand surface paired with the saffron/desert palette, not a default"
+      }
+    ]
+  }
+}

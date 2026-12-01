@@ -44,7 +44,7 @@ td.p{text-align:right;white-space:nowrap}
 .hint{font-size:13px;color:var(--muted);margin:8px 0 0}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:17px}
-input:focus{outline:none;border-color:var(--ember)}
+input:focus{border-color:var(--ember)}
 input[type=file]{font-size:14px}
 .err{color:#B3261E;font-size:14px;min-height:1.2em;margin:8px 0}
 .state{text-align:center;padding:28px 18px}
@@ -60,8 +60,8 @@ input[type=file]{font-size:14px}
 .done-ref b{font-family:Cairo,system-ui,sans-serif;letter-spacing:.04em;background:var(--saffron-soft);padding:2px 8px;border-radius:6px}
 .chat-box{margin:16px 0 0;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;text-align:center}
 .card > .chat-box{margin:0;border:0;padding:0;background:none}
-.chat-box .chat-title{margin:0 0 10px;font-weight:800;font-size:17px;color:#FF5F1F}
-.chat-title span{margin:0 0 10px;font-weight:700;color:#FF5F1F}
+.chat-box .chat-title{margin:0 0 10px;font-weight:800;font-size:17px;color:var(--ember-dark)}
+.chat-title span{margin:0 0 10px;font-weight:700;color:var(--ember-dark)}
 .chat-sub{margin:-6px 0 8px;font-size:13.5px;color:var(--char-2)}
 .chat-msg{margin:0;padding:10px 12px;text-align:left;background:var(--saffron-soft);border:1.5px dashed var(--saffron);border-radius:10px;font:13px/1.5 Cairo,system-ui,sans-serif;color:var(--char);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
 .chat-copy{width:100%;margin:10px 0 8px;padding:12px;border:2px solid var(--char);border-radius:12px;background:#fff;color:var(--char);font:inherit;font-weight:700;cursor:pointer}
@@ -76,6 +76,6 @@ input[type=file]{font-size:14px}
 .skeleton{height:120px;border-radius:18px;background:linear-gradient(90deg,#f3ead7,#fbf4e4,#f3ead7);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 .credit-foot{text-align:center;padding:0 16px 28px}
-.credit{display:inline-flex;align-items:center;gap:8px;margin-top:14px;opacity:.85;transition:opacity .2s;text-decoration:none;color:var(--muted);font-size:11px;letter-spacing:.04em}
+.credit{display:inline-flex;align-items:center;gap:8px;margin-top:14px;opacity:.85;transition:opacity .2s;text-decoration:none;color:var(--char-2);font-size:12px;letter-spacing:.04em}
 .credit:hover,.credit:focus-visible{opacity:1}
 .credit img{height:36px;width:auto;display:block;box-sizing:content-box;}

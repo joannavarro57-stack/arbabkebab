@@ -794,7 +794,6 @@
 }
 </script>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
@@ -848,7 +847,7 @@
   <div class="gate" id="menuGate" hidden>
     <div class="gate-card" role="dialog" aria-labelledby="gateTitle" aria-describedby="gateText">
       <span class="gate-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
-      <h3 id="gateTitle">Choose your branch to start ordering</h3>
+      <h2 id="gateTitle">Choose your branch to start ordering</h2>
       <p id="gateText">Each branch has its own menu. Pick the one you'll order from to see what's available.</p>
       <select class="bselect" id="gatePick" aria-label="Choose your branch"></select>
       <button class="gate-keep" id="gateKeep" type="button" hidden></button>
@@ -1088,7 +1087,7 @@ served with tomato chutney and garlic paste
 
 <!-- cart drawer -->
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Your order" aria-hidden="true">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Your order" aria-hidden="true" inert>
   <div class="d-head"><h3>Your order</h3><button class="x" id="closeCart" aria-label="Close">×</button></div>
   <div class="d-body">
     <div id="lines"></div>
@@ -1174,7 +1173,7 @@ served with tomato chutney and garlic paste
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
+
 <script src="config.js"></script>
 <script src="js/main.js"></script>
 <script src="js/grill.js" defer></script>
